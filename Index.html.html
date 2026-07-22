@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Distribuição do Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F2F6F5;
+    --panel: #FFFFFF;
+    --ink: #1D2A28;
+    --ink-soft: #5C6C69;
+    --teal: #1F5F5B;
+    --teal-deep: #163F3D;
+    --apricot: #E07A4F;
+    --line: #E1E8E6;
+    --blue: #3B6FA6;
+    --blue-bg: #E4EDF8;
+    --blue-bg-strong: #D3E2F4;
+    --red: #B94A3E;
+    --red-bg: #FBEAE6;
+    --red-bg-strong: #F7D8D1;
+    --radius: 16px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(96px + var(--safe-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 8px;}
+
+  header{padding:6px 4px 18px;}
+  .eyebrow{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--teal);font-weight:600;margin:0 0 4px;
+  }
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:28px;
+    letter-spacing:-.01em;
+    margin:0;
+    color:var(--teal-deep);
+  }
+  .sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px;}
+
+  /* ---- Balance bar (signature element) ---- */
+  .balance-card{
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:18px 18px 16px;
+    box-shadow:0 1px 2px rgba(20,40,38,.05), 0 8px 24px -16px rgba(20,40,38,.25);
+    margin-bottom:16px;
+  }
+  .balance-names{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:'Fraunces',serif;
+    font-size:17px;font-weight:600;margin-bottom:10px;
+  }
+  .balance-names .n1{color:var(--blue);}
+  .balance-names .n2{color:var(--red);}
+  .balance-track{
+    height:14px;border-radius:999px;overflow:hidden;
+    background:var(--line);
+    display:flex;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.06);
+  }
+  .balance-fill{
+    height:100%;
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .fill-1{background:linear-gradient(90deg,#4A81BC,var(--blue));}
+  .fill-2{background:linear-gradient(90deg,var(--red),#C65B4E);}
+  .balance-stats{
+    display:flex;justify-content:space-between;
+    margin-top:12px;font-size:13px;color:var(--ink-soft);
+  }
+  .balance-stats b{color:var(--ink);font-weight:600;}
+  .diff-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:12px;padding:6px 12px;border-radius:999px;
+    background:#EFF7F1;color:#2C6E4A;
+    font-size:12.5px;font-weight:600;
+  }
+  .diff-pill.off{background:#FBF1E4;color:#9A6A1E;}
+  .diff-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+  /* ---- Settings (physio names) ---- */
+  details.settings{
+    background:var(--panel);border-radius:var(--radius);
+    margin-bottom:16px;box-shadow:0 1px 2px rgba(20,40,38,.05);
+    overflow:hidden;
+  }
+  details.settings summary{
+    list-style:none;cursor:pointer;
+    padding:13px 18px;font-size:13.5px;font-weight:600;color:var(--teal);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  details.settings summary::-webkit-details-marker{display:none;}
+  summary .chev{transition:transform .2s;color:var(--ink-soft);font-weight:400;}
+  details[open] summary .chev{transform:rotate(180deg);}
+  .settings-body{padding:0 18px 16px;display:flex;gap:10px;}
+  .settings-body .field{flex:1;}
+
+  /* ---- Form fields ---- */
+  label{
+    display:block;font-size:11.5px;font-weight:600;letter-spacing:.02em;
+    color:var(--ink-soft);text-transform:uppercase;margin-bottom:6px;
+  }
+  input[type="text"], input[type="number"]{
+    width:100%;
+    border:1.5px solid var(--line);
+    background:#FBFCFC;
+    border-radius:11px;
+    padding:11px 13px;
+    font-size:16px;
+    font-family:inherit;
+    color:var(--ink);
+  }
+  input:focus{outline:none;border-color:var(--teal);background:#fff;}
+  input.tag-blue{border-color:var(--blue);color:var(--blue);font-weight:600;}
+  input.tag-red{border-color:var(--red);color:var(--red);font-weight:600;}
+
+  /* ---- Add entry card ---- */
+  .add-card{
+    background:var(--panel);border-radius:var(--radius);
+    padding:18px;margin-bottom:18px;
+    box-shadow:0 1px 2px rgba(20,40,38,.05), 0 8px 24px -16px rgba(20,40,38,.25);
+  }
+  .add-title{
+    font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+    margin:0 0 14px;color:var(--teal-deep);
+  }
+  .row2{display:flex;gap:10px;margin-bottom:12px;}
+  .row2 .field{flex:1;}
+  .row2 .field.small{flex:0 0 92px;}
+  .value-hint{font-size:12px;color:var(--ink-soft);margin-top:6px;min-height:15px;}
+  .value-hint.known{color:var(--teal);}
+  button.primary{
+    width:100%;
+    background:var(--teal);color:#fff;border:none;
+    border-radius:11px;padding:13px;font-size:15px;font-weight:600;
+    font-family:inherit;cursor:pointer;
+    transition:background .15s, transform .05s;
+  }
+  button.primary:active{transform:scale(.98);background:var(--teal-deep);}
+  button.ghost{
+    background:none;border:none;color:var(--ink-soft);
+    font-size:13px;font-weight:600;padding:8px;cursor:pointer;
+    font-family:inherit;
+  }
+  #cancelEdit{display:none;}
+
+  /* ---- Entries list ---- */
+  .list-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin:4px 4px 10px;
+  }
+  .list-head h2{
+    font-family:'Fraunces',serif;font-size:16px;font-weight:600;margin:0;
+    color:var(--teal-deep);
+  }
+  .list-head span{font-size:12.5px;color:var(--ink-soft);}
+  .list-hint{font-size:12px;color:var(--ink-soft);margin:0 4px 12px;line-height:1.4;}
+
+  .entry{
+    display:flex;align-items:center;gap:12px;
+    background:var(--panel);
+    border-radius:13px;
+    padding:12px 12px 12px 14px;
+    margin-bottom:8px;
+    border-left:5px solid var(--line);
+    box-shadow:0 1px 2px rgba(20,40,38,.04);
+  }
+  .entry.p1{border-left-color:var(--blue);background:var(--blue-bg);}
+  .entry.p2{border-left-color:var(--red);background:var(--red-bg);}
+  .entry-main{flex:1;min-width:0;}
+  .entry-top{display:flex;gap:8px;align-items:baseline;}
+  .entry-quarto{font-weight:700;font-size:14.5px;color:var(--ink);}
+  .entry-entidade{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .entry-bottom{display:flex;gap:8px;align-items:center;margin-top:2px;}
+  .entry-valor{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .badge{
+    font-size:10.5px;font-weight:700;letter-spacing:.02em;
+    padding:3px 9px;border-radius:999px;
+    border:1.5px solid transparent;
+    font-family:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .badge.p1{background:var(--blue-bg-strong);color:var(--blue);}
+  .badge.p2{background:var(--red-bg-strong);color:var(--red);}
+  .badge.locked{border-color:currentColor;}
+  .badge:active{transform:scale(.96);}
+  .entry-actions{display:flex;gap:4px;}
+  .icon-btn{
+    width:32px;height:32px;border-radius:9px;border:none;background:rgba(0,0,0,.04);
+    color:var(--ink-soft);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:active{background:rgba(0,0,0,.09);}
+
+  .empty{
+    text-align:center;padding:40px 20px;color:var(--ink-soft);
+    background:var(--panel);border-radius:var(--radius);font-size:13.5px;
+  }
+  .empty b{display:block;font-family:'Fraunces',serif;font-size:16px;color:var(--ink);margin-bottom:4px;font-weight:600;}
+
+  footer{
+    max-width:520px;margin:22px auto 0;padding:0 16px;
+    display:flex;justify-content:center;gap:10px;flex-wrap:wrap;
+  }
+  #newDay{
+    background:none;border:1.5px solid var(--line);color:var(--ink-soft);
+    padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:600;
+    font-family:inherit;cursor:pointer;
+  }
+  #exportPdf{
+    background:none;border:1.5px solid var(--teal);color:var(--teal);
+    padding:10px 18px;border-radius:999px;font-size:12.5px;font-weight:600;
+    font-family:inherit;cursor:pointer;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + var(--safe-bottom));
+    transform:translateX(-50%) translateY(20px);
+    background:var(--teal-deep);color:#fff;padding:10px 18px;border-radius:999px;
+    font-size:13px;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .25s;
+    box-shadow:0 8px 24px rgba(0,0,0,.2);
+    z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  datalist{}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Fisioterapia · dia a dia</p>
+    <h1>Distribuição do Dia</h1>
+    <p class="sub">Insere as entidades à medida que surgem — a divisão mais equilibrada calcula-se sozinha.</p>
+  </header>
+
+  <div class="balance-card">
+    <div class="balance-names">
+      <span class="n1" id="bn1">Fisioterapeuta 1</span>
+      <span class="n2" id="bn2">Fisioterapeuta 2</span>
+    </div>
+    <div class="balance-track">
+      <div class="balance-fill fill-1" id="fill1" style="width:50%"></div>
+      <div class="balance-fill fill-2" id="fill2" style="width:50%"></div>
+    </div>
+    <div class="balance-stats">
+      <span><b id="stat1">0€</b> · <span id="cnt1">0</span> utentes</span>
+      <span><span id="cnt2">0</span> utentes · <b id="stat2">0€</b></span>
+    </div>
+    <div class="diff-pill" id="diffPill"><span class="dot"></span><span id="diffText">Sem entidades ainda</span></div>
+  </div>
+
+  <details class="settings">
+    <summary>Nomes dos fisioterapeutas <span class="chev">▾</span></summary>
+    <div class="settings-body">
+      <div class="field">
+        <label>Fisioterapeuta 1</label>
+        <input type="text" id="nome1" class="tag-blue" value="Fisioterapeuta 1">
+      </div>
+      <div class="field">
+        <label>Fisioterapeuta 2</label>
+        <input type="text" id="nome2" class="tag-red" value="Fisioterapeuta 2">
+      </div>
+    </div>
+  </details>
+
+  <div class="add-card">
+    <p class="add-title" id="formTitle">Nova entidade</p>
+    <div class="row2">
+      <div class="field small">
+        <label>Quarto / cama</label>
+        <input type="text" id="quarto" placeholder="Ex: 801,1 ou 5">
+      </div>
+      <div class="field">
+        <label>Entidade</label>
+        <input type="text" id="entidade" list="entidadesList" placeholder="Ex: Medis" autocomplete="off">
+        <datalist id="entidadesList"></datalist>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Valor (€)</label>
+        <input type="number" inputmode="decimal" step="0.01" id="valor" placeholder="0.00">
+        <div class="value-hint" id="valueHint">&nbsp;</div>
+      </div>
+    </div>
+    <button class="primary" id="addBtn">Adicionar entidade</button>
+    <button class="ghost" id="cancelEdit">Cancelar edição</button>
+  </div>
+
+  <div class="list-head">
+    <h2>Entidades do dia</h2>
+    <span id="listCount">0 no total</span>
+  </div>
+  <p class="list-hint">Toca no nome do fisioterapeuta numa linha para o atribuir manualmente — os restantes ajustam-se sozinhos.</p>
+  <div id="list"></div>
+
+  <footer>
+    <button id="exportPdf" class="secondary-btn">Guardar PDF do dia</button>
+    <button id="newDay">Começar novo dia</button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Dados de referência ---------------- */
+const ENTIDADES = {
+  "ADV": 20, "Medis": 21, "Medis CTT": 39, "Allianz": 24.80, "HA": 31.04,
+  "Fid": 12.48, "Fidx2": 17.36, "Sigic": 6.84, "GNR": 8, "PSP": 8,
+  "SAMS QUADROS": 19, "SAMS NORTE": 20, "Multicare": 16, "ADSE": 10,
+  "TRANQUILIDADE": 20, "MEO ACES": 21, "FHC": 24
+};
+
+const dl = document.getElementById('entidadesList');
+Object.keys(ENTIDADES).forEach(name=>{
+  const opt = document.createElement('option');
+  opt.value = name;
+  dl.appendChild(opt);
+});
+
+/* ---------------- Estado ---------------- */
+let entries = [];          // {id, quarto, entidade, valor}
+let nomes = {f1:"Fisioterapeuta 1", f2:"Fisioterapeuta 2"};
+let editingId = null;
+
+const $ = (id)=>document.getElementById(id);
+
+/* ---------------- Armazenamento ----------------
+   Dentro do Claude usa-se window.storage (guarda na conta Claude).
+   Fora do Claude (ficheiro aberto diretamente ou alojado noutro sítio),
+   usa-se o localStorage do próprio navegador como alternativa. */
+const storageBackend = (function(){
+  if(window.storage) return window.storage;
+  return {
+    get: async (key, shared) => {
+      const raw = localStorage.getItem((shared?'shared:':'priv:')+key);
+      if(raw===null) throw new Error('not found');
+      return {key, value: raw, shared};
+    },
+    set: async (key, value, shared) => {
+      localStorage.setItem((shared?'shared:':'priv:')+key, value);
+      return {key, value, shared};
+    },
+    delete: async (key, shared) => {
+      localStorage.removeItem((shared?'shared:':'priv:')+key);
+      return {key, deleted:true, shared};
+    },
+    list: async () => ({keys: Object.keys(localStorage)})
+  };
+})();
+
+/* ---------------- Persistência ---------------- */
+async function loadState(){
+  try{
+    const r = await storageBackend.get('entradas-dia', false);
+    if(r && r.value) entries = JSON.parse(r.value);
+  }catch(e){ entries = []; }
+  try{
+    const r2 = await storageBackend.get('fisio-nomes', false);
+    if(r2 && r2.value) nomes = JSON.parse(r2.value);
+  }catch(e){ /* usa defaults */ }
+  $('nome1').value = nomes.f1;
+  $('nome2').value = nomes.f2;
+  render();
+}
+
+async function saveEntries(){
+  try{ await storageBackend.set('entradas-dia', JSON.stringify(entries), false); }
+  catch(e){ showToast('Não foi possível guardar — verifica a ligação'); }
+}
+async function saveNomes(){
+  try{ await storageBackend.set('fisio-nomes', JSON.stringify(nomes), false); }
+  catch(e){ /* silencioso */ }
+}
+
+/* ---------------- Algoritmo: divisão ótima ---------------- */
+
+// Nº do quarto -> "base" do quarto (parte antes da vírgula/ponto).
+// "801,1" e "801,2" partilham a base "801" e ficam sempre juntos.
+// Quartos/camas sem vírgula (ex: "700", "5") são a sua própria base.
+// Entradas sem quarto preenchido nunca se agrupam entre si.
+function roomBase(q){
+  const s = String(q||'').trim();
+  if(!s) return '__sem-quarto__' + Math.random().toString(36).slice(2);
+  const m = s.match(/^([^,.]+)/);
+  return (m ? m[1] : s).trim().toLowerCase();
+}
+
+// Agrupa as entradas em "blocos" por quarto — um quarto totalmente livre
+// (sem nenhuma atribuição manual) forma um bloco indivisível que vai inteiro
+// para o mesmo fisioterapeuta. Assim que UM dos utentes do quarto é atribuído
+// manualmente, esse quarto deixa de ser agrupado — cada utente passa a ser
+// livre para ficar com fisioterapeutas diferentes.
+function buildUnits(entries){
+  const groups = new Map();
+  entries.forEach((e,i)=>{
+    const base = roomBase(e.quarto);
+    if(!groups.has(base)) groups.set(base, []);
+    groups.get(base).push(i);
+  });
+
+  const units = [];
+  groups.forEach(idxList=>{
+    const anyLocked = idxList.some(i => entries[i].locked===1 || entries[i].locked===2);
+    if(!anyLocked && idxList.length>1){
+      const value = idxList.reduce((a,i)=>a+entries[i].valor,0);
+      units.push({entryIdx: idxList, value, weight: idxList.length, locked: null});
+    } else {
+      idxList.forEach(i=>{
+        units.push({entryIdx: [i], value: entries[i].valor, weight: 1, locked: entries[i].locked || null});
+      });
+    }
+  });
+  return units;
+}
+
+function expandUnitAssign(units, unitAssign, n){
+  const assign = new Array(n);
+  units.forEach((u,ui)=> u.entryIdx.forEach(ei => assign[ei] = unitAssign[ui]));
+  return assign;
+}
+
+// Divide um conjunto de blocos (cada um com peso = nº de utentes que contém)
+// em dois grupos, aproximando o peso do grupo 1 de targetWeight1 utentes
+// (1º objetivo) e, entre as soluções igualmente boas nesse critério,
+// minimizando |baseDiffCents + 2*soma(grupo1) - total| (2º objetivo).
+function bestSplitGroupedTargeted(units, targetWeight1, baseDiffCents){
+  const n = units.length;
+  const totalWeight = units.reduce((a,u)=>a+u.weight,0);
+  const cents = units.map(u=>Math.round(u.value*100));
+  const totalValue = cents.reduce((a,b)=>a+b,0);
+
+  const dp = [];
+  for(let w=0; w<=totalWeight; w++) dp.push(new Map());
+  dp[0].set(0, null);
+
+  for(let i=0;i<n;i++){
+    const wgt = units[i].weight;
+    const val = cents[i];
+    for(let w=totalWeight; w>=wgt; w--){
+      const prevMap = dp[w-wgt];
+      if(prevMap.size===0) continue;
+      for(const s of prevMap.keys()){
+        const ns = s+val;
+        if(!dp[w].has(ns)){
+          dp[w].set(ns, {itemIdx:i, prevW:w-wgt, prevSum:s});
+        }
+      }
+    }
+  }
+
+  let bestW=null, bestWDiff=Infinity;
+  for(let w=0; w<=totalWeight; w++){
+    if(dp[w].size===0) continue;
+    const diff = Math.abs(w - targetWeight1);
+    if(diff<bestWDiff){ bestWDiff=diff; bestW=w; }
+  }
+  if(bestW===null) return new Set();
+
+  let bestSum=null, bestVDiff=Infinity;
+  for(const s of dp[bestW].keys()){
+    const diff = Math.abs(baseDiffCents + 2*s - totalValue);
+    if(diff<bestVDiff){ bestVDiff=diff; bestSum=s; }
+  }
+
+  const chosen = new Set();
+  let curW=bestW, curS=bestSum;
+  while(curW>0){
+    const e = dp[curW].get(curS);
+    if(!e) break;
+    chosen.add(e.itemIdx);
+    curW = e.prevW;
+    curS = e.prevSum;
+  }
+  return chosen; // índices (dentro de `units`) atribuídos ao grupo 1
+}
+
+function computeAssignments(){
+  const n = entries.length;
+  const units = buildUnits(entries);
+
+  const freeUnits = [], lockedUnits = [];
+  units.forEach(u=>{
+    if(u.locked===1 || u.locked===2) lockedUnits.push(u);
+    else freeUnits.push(u);
+  });
+
+  let lockedCount1=0, lockedCount2=0, lockedSum1=0, lockedSum2=0;
+  lockedUnits.forEach(u=>{
+    if(u.locked===1){ lockedCount1+=u.weight; lockedSum1+=u.value; }
+    else { lockedCount2+=u.weight; lockedSum2+=u.value; }
+  });
+
+  const unitAssign = new Map();
+  lockedUnits.forEach(u=> unitAssign.set(u, u.locked));
+
+  const totalFreeWeight = freeUnits.reduce((a,u)=>a+u.weight,0);
+  if(totalFreeWeight>0){
+    const D = lockedCount1 - lockedCount2;
+    let targetWeight1 = Math.round((totalFreeWeight - D)/2);
+    targetWeight1 = Math.max(0, Math.min(totalFreeWeight, targetWeight1));
+    const baseDiffCents = Math.round((lockedSum1 - lockedSum2)*100);
+    const chosen = bestSplitGroupedTargeted(freeUnits, targetWeight1, baseDiffCents);
+    freeUnits.forEach((u,i)=> unitAssign.set(u, chosen.has(i) ? 1 : 2));
+  }
+
+  const orderedUnits = units;
+  let flatAssign = orderedUnits.map(u=>unitAssign.get(u));
+
+  flatAssign = improveEntityBalanceUnits(orderedUnits, flatAssign, entries, freeUnits);
+
+  return expandUnitAssign(orderedUnits, flatAssign, n);
+}
+
+// Terceiro objetivo: entre blocos com o MESMO valor total (troca sem custo,
+// não altera nº de utentes nem o valor total de cada fisioterapeuta),
+// tenta espalhar entidades repetidas (ex: 2x Medis) uma por cada fisioterapeuta.
+// Nunca mexe em blocos bloqueados manualmente nem separa um quarto.
+function normName(s){ return String(s||'').trim().toLowerCase(); }
+
+function entityImbalance(assign, entries){
+  const counts = {};
+  entries.forEach((e,i)=>{
+    const key = normName(e.entidade);
+    if(!counts[key]) counts[key] = [0,0];
+    counts[key][assign[i]-1]++;
+  });
+  let total = 0;
+  for(const k in counts) total += Math.abs(counts[k][0]-counts[k][1]);
+  return total;
+}
+
+function improveEntityBalanceUnits(units, unitAssign, entries, freeUnits){
+  unitAssign = unitAssign.slice();
+  const freeSet = new Set(freeUnits);
+  let iterations = 0;
+  while(iterations < 200){
+    iterations++;
+    const idx1 = [], idx2 = [];
+    units.forEach((u,i)=>{
+      if(!freeSet.has(u)) return; // nunca mexer em blocos bloqueados
+      unitAssign[i]===1 ? idx1.push(i) : idx2.push(i);
+    });
+    const curEntryAssign = expandUnitAssign(units, unitAssign, entries.length);
+    const curMetric = entityImbalance(curEntryAssign, entries);
+    if(curMetric === 0) break;
+    let bestDelta = 0, bestPair = null;
+    for(const i of idx1){
+      for(const j of idx2){
+        if(Math.abs(units[i].value - units[j].value) > 0.001) continue; // só trocas sem custo de valor
+        const trial = unitAssign.slice();
+        trial[i]=2; trial[j]=1;
+        const trialEntryAssign = expandUnitAssign(units, trial, entries.length);
+        const m = entityImbalance(trialEntryAssign, entries);
+        const delta = curMetric - m;
+        if(delta > bestDelta){ bestDelta = delta; bestPair = [i,j]; }
+      }
+    }
+    if(!bestPair) break;
+    unitAssign[bestPair[0]] = 2;
+    unitAssign[bestPair[1]] = 1;
+  }
+  return unitAssign;
+}
+
+
+/* ---------------- Render ---------------- */
+function fmt(v){ return v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'; }
+
+function render(){
+  $('bn1').textContent = nomes.f1;
+  $('bn2').textContent = nomes.f2;
+
+  const assign = computeAssignments();
+  let sum1=0,sum2=0,cnt1=0,cnt2=0;
+  entries.forEach((e,i)=>{
+    if(assign[i]===1){ sum1+=e.valor; cnt1++; } else { sum2+=e.valor; cnt2++; }
+  });
+  const total = sum1+sum2;
+  const pct1 = total>0 ? (sum1/total*100) : 50;
+  const pct2 = 100-pct1;
+  $('fill1').style.width = pct1+'%';
+  $('fill2').style.width = pct2+'%';
+  $('stat1').textContent = fmt(sum1);
+  $('stat2').textContent = fmt(sum2);
+  $('cnt1').textContent = cnt1;
+  $('cnt2').textContent = cnt2;
+
+  const diff = Math.abs(sum1-sum2);
+  const countDiff = Math.abs(cnt1-cnt2);
+  const pill = $('diffPill');
+  if(entries.length===0){
+    $('diffText').textContent = 'Sem entidades ainda';
+    pill.classList.remove('off');
+  } else {
+    $('diffText').textContent = `Diferença de ${fmt(diff)}` + (countDiff>1 ? ' · a verificar' : '');
+    pill.classList.toggle('off', countDiff>1);
+  }
+
+  $('listCount').textContent = entries.length + (entries.length===1?' no total':' no total');
+
+  const list = $('list');
+  list.innerHTML='';
+  if(entries.length===0){
+    list.innerHTML = `<div class="empty"><b>Ainda sem entidades</b>Adiciona a primeira entidade do dia acima.</div>`;
+    return;
+  }
+  entries.forEach((e,i)=>{
+    const p = assign[i];
+    const isLocked = e.locked===1 || e.locked===2;
+    const div = document.createElement('div');
+    div.className = 'entry p'+p;
+    div.innerHTML = `
+      <div class="entry-main">
+        <div class="entry-top">
+          <span class="entry-quarto">${escapeHtml(e.quarto||'—')}</span>
+          <span class="entry-entidade">${escapeHtml(e.entidade)}</span>
+        </div>
+        <div class="entry-bottom">
+          <span class="entry-valor">${fmt(e.valor)}</span>
+          <button class="badge p${p}${isLocked?' locked':''}" data-act="lock" data-id="${e.id}" title="Toca para atribuir manualmente">${isLocked?'📌 ':''}${escapeHtml(p===1?nomes.f1:nomes.f2)}</button>
+        </div>
+      </div>
+      <div class="entry-actions">
+        <button class="icon-btn" data-act="edit" data-id="${e.id}">✎</button>
+        <button class="icon-btn" data-act="del" data-id="${e.id}">✕</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer=null;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------------- Eventos ---------------- */
+$('entidade').addEventListener('input', ()=>{
+  const name = $('entidade').value.trim();
+  const match = Object.keys(ENTIDADES).find(k=>k.toLowerCase()===name.toLowerCase());
+  const hint = $('valueHint');
+  if(match){
+    $('valor').value = ENTIDADES[match];
+    hint.textContent = `Valor conhecido: ${fmt(ENTIDADES[match])}`;
+    hint.classList.add('known');
+  } else {
+    hint.textContent = name ? 'Entidade não reconhecida — insere o valor manualmente' : '\u00A0';
+    hint.classList.remove('known');
+  }
+});
+
+$('addBtn').addEventListener('click', async ()=>{
+  const quarto = $('quarto').value.trim();
+  const entidade = $('entidade').value.trim();
+  const valorRaw = $('valor').value;
+  const valor = parseFloat((valorRaw||'').toString().replace(',','.'));
+
+  if(!entidade){ showToast('Escreve o nome da entidade'); $('entidade').focus(); return; }
+  if(isNaN(valor)){ showToast('Insere o valor da entidade'); $('valor').focus(); return; }
+
+  if(editingId){
+    const idx = entries.findIndex(e=>e.id===editingId);
+    if(idx>-1) entries[idx] = {...entries[idx], quarto, entidade, valor};
+    editingId = null;
+    $('formTitle').textContent = 'Nova entidade';
+    $('addBtn').textContent = 'Adicionar entidade';
+    $('cancelEdit').style.display = 'none';
+  } else {
+    entries.push({id: Date.now()+'-'+Math.random().toString(36).slice(2,7), quarto, entidade, valor, locked:null});
+  }
+
+  $('quarto').value=''; $('entidade').value=''; $('valor').value='';
+  $('valueHint').innerHTML = '&nbsp;';
+  $('valueHint').classList.remove('known');
+  $('quarto').focus();
+
+  await saveEntries();
+  render();
+});
+
+$('list').addEventListener('click', async (ev)=>{
+  const btn = ev.target.closest('button[data-act]');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const act = btn.dataset.act;
+  if(act==='del'){
+    entries = entries.filter(e=>e.id!==id);
+    await saveEntries();
+    render();
+  } else if(act==='edit'){
+    const e = entries.find(x=>x.id===id);
+    if(!e) return;
+    $('quarto').value = e.quarto;
+    $('entidade').value = e.entidade;
+    $('valor').value = e.valor;
+    editingId = id;
+    $('formTitle').textContent = 'A editar entidade';
+    $('addBtn').textContent = 'Guardar alterações';
+    $('cancelEdit').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+    $('quarto').focus();
+  } else if(act==='lock'){
+    const e = entries.find(x=>x.id===id);
+    if(!e) return;
+    // ciclo: automático -> forçar Fisio 1 -> forçar Fisio 2 -> automático
+    if(e.locked===1) e.locked = 2;
+    else if(e.locked===2) e.locked = null;
+    else e.locked = 1;
+    await saveEntries();
+    render();
+    showToast(e.locked ? `Atribuído manualmente a ${e.locked===1?nomes.f1:nomes.f2}` : 'Voltou a automático');
+  }
+});
+
+$('cancelEdit').addEventListener('click', ()=>{
+  editingId = null;
+  $('quarto').value=''; $('entidade').value=''; $('valor').value='';
+  $('formTitle').textContent = 'Nova entidade';
+  $('addBtn').textContent = 'Adicionar entidade';
+  $('cancelEdit').style.display = 'none';
+});
+
+$('nome1').addEventListener('change', async ()=>{
+  nomes.f1 = $('nome1').value.trim() || 'Fisioterapeuta 1';
+  await saveNomes();
+  render();
+});
+$('nome2').addEventListener('change', async ()=>{
+  nomes.f2 = $('nome2').value.trim() || 'Fisioterapeuta 2';
+  await saveNomes();
+  render();
+});
+
+function buildPrintHTML(){
+  const assign = computeAssignments();
+  const groups = {1:[], 2:[]};
+  entries.forEach((e,i)=> groups[assign[i]].push(e));
+
+  const hoje = new Date().toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  function colHtml(nome, lista){
+    const total = lista.reduce((a,e)=>a+e.valor,0);
+    const linhas = lista.map(e => `
+      <tr>
+        <td>${escapeHtml(e.quarto || '—')}</td>
+        <td>${escapeHtml(e.entidade)}</td>
+        <td>${fmt(e.valor)}</td>
+      </tr>`).join('');
+    return `
+      <div class="col-title">${escapeHtml(nome)}</div>
+      <div class="col-stats">${lista.length} utente${lista.length===1?'':'s'} · Total ${fmt(total)}</div>
+      <table>
+        <thead><tr><th>Quarto/cama</th><th>Entidade</th><th>Valor</th></tr></thead>
+        <tbody>${linhas || '<tr><td colspan="3">Sem entidades</td></tr>'}</tbody>
+      </table>`;
+  }
+
+  const total1 = groups[1].reduce((a,e)=>a+e.valor,0);
+  const total2 = groups[2].reduce((a,e)=>a+e.valor,0);
+
+  return `<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<title>Distribuição do Dia — ${hoje}</title>
+<style>
+  body{ font-family:-apple-system,Helvetica,Arial,sans-serif; color:#111; padding:28px; max-width:640px; margin:0 auto; }
+  .title{ font-size:24px; font-weight:700; margin:0 0 2px; }
+  .date{ font-size:13px; color:#555; margin:0 0 22px; }
+  .col-title{ font-size:17px; font-weight:700; margin:24px 0 4px; padding-bottom:5px; border-bottom:2px solid #111; }
+  .col-stats{ font-size:12.5px; color:#333; margin:0 0 10px; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; }
+  th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.03em; color:#555; border-bottom:1px solid #999; padding:5px 6px; }
+  td{ padding:6px; border-bottom:1px solid #ddd; }
+  .summary{ margin-top:26px; padding-top:12px; border-top:2px solid #111; font-size:13px; display:flex; justify-content:space-between; }
+  .hint{ margin-top:30px; font-size:11.5px; color:#888; }
+  @media print{ .hint{ display:none; } body{ padding:0; } }
+</style>
+</head>
+<body>
+  <div class="title">Distribuição do Dia</div>
+  <div class="date">${hoje.charAt(0).toUpperCase()+hoje.slice(1)}</div>
+  ${colHtml(nomes.f1, groups[1])}
+  ${colHtml(nomes.f2, groups[2])}
+  <div class="summary">
+    <span>Total geral: ${fmt(total1+total2)} · ${entries.length} utentes</span>
+    <span>Diferença: ${fmt(Math.abs(total1-total2))}</span>
+  </div>
+  <div class="hint">Usa o botão de partilha/imprimir do navegador para guardar como PDF.</div>
+</body>
+</html>`;
+}
+
+$('exportPdf').addEventListener('click', ()=>{
+  if(entries.length===0){ showToast('Ainda não há entidades para exportar'); return; }
+  const html = buildPrintHTML();
+  const win = window.open('', '_blank');
+  if(!win){
+    showToast('O navegador bloqueou a nova janela — permite pop-ups e tenta de novo');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  setTimeout(()=>{ try{ win.print(); }catch(e){} }, 350);
+});
+
+$('newDay').addEventListener('click', async ()=>{
+  if(entries.length===0){ showToast('Já não há entidades para limpar'); return; }
+  if(confirm('Começar um novo dia? Isto apaga todas as entidades atuais.')){
+    entries = [];
+    await saveEntries();
+    render();
+    showToast('Novo dia começado');
+  }
+});
+
+/* ---------------- Init ---------------- */
+loadState();
+</script>
+</body>
+</html>
